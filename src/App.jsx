@@ -5,10 +5,15 @@ import DataSantri from './components/DataSantri';
 import DataKelas from './components/DataKelas';
 import DataKeuangan from './components/DataKeuangan';
 import Login from './components/Login';
+import DataGuru from './components/DataGuru';
+import QismuSehat from './components/QismuSehat';
+import QismuKeamanan from './components/QismuKeamanan';
+import { santriData as initialSantriData } from './data/dummyData';
 
 export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [activePage, setActivePage] = useState('dashboard');
+  const [santriData, setSantriData] = useState(initialSantriData);
   
   // State untuk menyimpan data user yang sedang login
   const [userLogin, setUserLogin] = useState(null); 
@@ -26,6 +31,12 @@ export default function App() {
       setActivePage('keuangan');
     } else if (userData.role === 'Wali Kelas') {
       setActivePage('kelas');
+    } else if (userData.role === 'Guru Pengajar') {
+      setActivePage('jadwal');
+    } else if (userData.role === 'Qismu Sehat') {
+      setActivePage('kesehatan');
+    } else if (userData.role === 'Qismu Keamanan') {
+      setActivePage('keamanan');
     }
   };
 
@@ -33,6 +44,11 @@ export default function App() {
   const handleLogout = () => {
     setUserLogin(null);
     setActivePage('dashboard');
+  };
+
+  // Update Santri Data (untuk absensi/kesehatan/keamanan)
+  const updateSantri = (updatedSantri) => {
+    setSantriData(prev => prev.map(s => s.id === updatedSantri.id ? updatedSantri : s));
   };
 
   // 1. JIKA BELUM LOGIN -> TAMPILKAN HALAMAN FORM LOGIN & VALIDASI
@@ -61,79 +77,98 @@ export default function App() {
           toggleSidebar={toggleSidebar} 
           title={
             activePage === 'dashboard' ? 'Dashboard Utama' : 
-            activePage === 'keuangan' ? 'Halaman Keuangan' : 
-            activePage === 'kelas' ? 'Halaman Kelas' : 'Manajemen Data Santri'
+            activePage === 'keuangan' ? 'Manajemen Keuangan' : 
+            activePage === 'kelas' ? 'Wali Kelas' : 
+            activePage === 'jadwal' ? 'Jadwal Mengajar' :
+            activePage === 'kesehatan' ? 'Kamar Sehat' :
+            activePage === 'keamanan' ? 'Perizinan Keamanan' : 'Data Master'
           } 
         />
 
-        {/* ─── ROLE PIMPINAN: AKSES DASHBOARD UTAMA & SEMUA MENU ─── */}
+        {/* DASHBOARD PIMPINAN */}
         {activePage === 'dashboard' && userLogin.role === 'Pimpinan' && (
           <>
             <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
               <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex justify-between items-center transition-all hover:shadow-md">
                 <div>
                   <span className="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Total Santri</span>
-                  <div className="text-3xl font-bold text-slate-900 mt-1">442</div>
+                  <div className="text-3xl font-bold text-slate-900 mt-1">{santriData.length}</div>
                 </div>
                 <div className="text-2xl bg-slate-50 w-12 h-12 rounded-xl flex items-center justify-center text-slate-600 shadow-inner">👥</div>
               </div>
 
               <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex justify-between items-center transition-all hover:shadow-md">
                 <div>
-                  <span className="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Santri Aktif</span>
-                  <div className="text-3xl font-bold text-emerald-600 mt-1">365</div>
+                  <span className="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Santri Sakit</span>
+                  <div className="text-3xl font-bold text-rose-600 mt-1">
+                    {santriData.filter(s => s.sakit).length}
+                  </div>
                 </div>
-                <div className="text-xl bg-emerald-50 text-emerald-600 w-12 h-12 rounded-xl flex items-center justify-center shadow-inner">🟢</div>
+                <div className="text-xl bg-rose-50 text-rose-600 w-12 h-12 rounded-xl flex items-center justify-center shadow-inner">🤒</div>
               </div>
 
               <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex justify-between items-center transition-all hover:shadow-md">
                 <div>
-                  <span className="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Tidak Aktif</span>
-                  <div className="text-3xl font-bold text-rose-600 mt-1">77</div>
+                  <span className="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Izin Keluar</span>
+                  <div className="text-3xl font-bold text-amber-600 mt-1">
+                    {santriData.filter(s => s.izin).length}
+                  </div>
                 </div>
-                <div className="text-xl bg-rose-50 text-rose-600 w-12 h-12 rounded-xl flex items-center justify-center shadow-inner">🔴</div>
+                <div className="text-xl bg-amber-50 text-amber-600 w-12 h-12 rounded-xl flex items-center justify-center shadow-inner">🚗</div>
               </div>
 
               <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm flex justify-between items-center transition-all hover:shadow-md">
                 <div>
-                  <span className="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Catatan Konseling</span>
-                  <div className="text-3xl font-bold text-amber-600 mt-1">102</div>
+                  <span className="text-[11px] uppercase tracking-wider text-slate-400 font-bold">SPP Lunas (Bln Ini)</span>
+                  <div className="text-3xl font-bold text-emerald-600 mt-1">
+                    {santriData.filter(s => s.statusPembayaran === 'Lunas').length}
+                  </div>
                 </div>
-                <div className="text-xl bg-amber-50 text-amber-600 w-12 h-12 rounded-xl flex items-center justify-center shadow-inner">📝</div>
-              </div>
-            </section>
-
-            <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
-                <h3 className="text-base font-bold text-slate-900 mb-4">📈 Status Transisi Akademik</h3>
-                <div className="divide-y divide-slate-100">
-                  <div className="flex justify-between py-3.5 text-sm text-slate-600"><span>Naik Kelas</span><strong className="text-slate-900">0 Santri</strong></div>
-                  <div className="flex justify-between py-3.5 text-sm text-slate-600"><span>Tidak Naik Kelas</span><strong className="text-slate-900">0 Santri</strong></div>
-                </div>
+                <div className="text-xl bg-emerald-50 text-emerald-600 w-12 h-12 rounded-xl flex items-center justify-center shadow-inner">💰</div>
               </div>
             </section>
           </>
         )}
 
-        {/* MENU DATA SANTRI (Bisa diakses Pimpinan) */}
+        {/* HALAMAN-HALAMAN BERDASARKAN ROLE */}
         {activePage === 'santri' && userLogin.role === 'Pimpinan' && (
-          <DataSantri />
+          <DataSantri data={santriData} setData={setSantriData} />
         )}
 
-        {/* ─── ROLE BENDAHARA & PIMPINAN: HALAMAN KEUANGAN ─── */}
-        {activePage === 'keuangan' && (userLogin.role === 'Bendahara' || userLogin.role === 'Pimpinan') && (
-          <DataKeuangan userRole={userLogin.role} />
+                {activePage === 'keuangan' && (userLogin.role === 'Bendahara' || userLogin.role === 'Pimpinan') && (
+          <DataKeuangan data={santriData} userRole={userLogin.role} updateSantri={updateSantri} />
         )}
 
-        {/* ─── ROLE WALI KELAS & PIMPINAN: HALAMAN KELAS ─── */}
+
         {activePage === 'kelas' && (userLogin.role === 'Wali Kelas' || userLogin.role === 'Pimpinan') && (
-          <DataKelas userRole={userLogin.role} userName={userLogin.nama} />
+          <DataKelas 
+            data={santriData.filter(s => s.kelasFull === userLogin.kelasAmpuan || userLogin.role === 'Pimpinan')} 
+            userRole={userLogin.role} 
+            userName={userLogin.nama} 
+            updateSantri={updateSantri}
+          />
         )}
 
-        {/* PROTEKSI: JIKA USER MENCOBA AKSES DASHBOARD TAPI BUKAN PIMPINAN */}
+        {activePage === 'jadwal' && (userLogin.role === 'Wali Kelas' || userLogin.role === 'Pimpinan') && (
+          <DataGuru 
+            user={userLogin} 
+            santriData={santriData} 
+            updateSantri={updateSantri}
+          />
+        )}
+
+        {activePage === 'kesehatan' && (userLogin.role === 'Qismu Sehat' || userLogin.role === 'Pimpinan') && (
+          <QismuSehat data={santriData} updateSantri={updateSantri} />
+        )}
+
+        {activePage === 'keamanan' && (userLogin.role === 'Qismu Keamanan' || userLogin.role === 'Pimpinan') && (
+          <QismuKeamanan data={santriData} updateSantri={updateSantri} />
+        )}
+
+        {/* PROTEKSI AKSES */}
         {activePage === 'dashboard' && userLogin.role !== 'Pimpinan' && (
           <div className="p-6 bg-rose-50 text-rose-700 rounded-2xl border border-rose-100 text-sm font-medium">
-            🔒 Maaf, menu Dashboard Utama hanya dapat diakses oleh akun dengan Role Pimpinan.
+            🔒 Maaf, menu Dashboard Utama hanya dapat diakses oleh Pimpinan.
           </div>
         )}
 
@@ -141,3 +176,4 @@ export default function App() {
     </div>
   );
 }
+

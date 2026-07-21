@@ -52,19 +52,48 @@ export default function Sidebar({ isOpen, toggleSidebar, activePage, setActivePa
                 </button>
               )}
 
-              {/* Menu Halaman Kelas: Hanya muncul untuk Wali Kelas & Pimpinan */}
+                            {/* Menu Jadwal/Guru: Wali Kelas (yang juga guru) & Pimpinan */}
               {(userRole === 'Wali Kelas' || userRole === 'Pimpinan') && (
                 <button
-                  onClick={() => setActivePage('kelas')}
+                  onClick={() => setActivePage('jadwal')}
                   className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer ${
-                    activePage === 'kelas' 
+                    activePage === 'jadwal' 
                       ? 'bg-emerald-50 text-emerald-700 shadow-sm' 
                       : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800'
                   }`}
                 >
-                  <span>📋</span> Data Kelas
+                  <span>⏰</span> Jadwal Mengajar
                 </button>
               )}
+
+              {/* Menu Kesehatan */}
+              {(userRole === 'Qismu Sehat' || userRole === 'Pimpinan') && (
+                <button
+                  onClick={() => setActivePage('kesehatan')}
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer ${
+                    activePage === 'kesehatan' 
+                      ? 'bg-emerald-50 text-emerald-700 shadow-sm' 
+                      : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800'
+                  }`}
+                >
+                  <span>🤒</span> Kamar Sehat
+                </button>
+              )}
+
+              {/* Menu Keamanan */}
+              {(userRole === 'Qismu Keamanan' || userRole === 'Pimpinan') && (
+                <button
+                  onClick={() => setActivePage('keamanan')}
+                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all cursor-pointer ${
+                    activePage === 'keamanan' 
+                      ? 'bg-emerald-50 text-emerald-700 shadow-sm' 
+                      : 'text-slate-500 hover:bg-slate-50 hover:text-slate-800'
+                  }`}
+                >
+                  <span>🛡️</span> Perizinan
+                </button>
+              )}
+
 
             </div>
           </div>

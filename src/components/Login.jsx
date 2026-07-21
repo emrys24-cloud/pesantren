@@ -1,37 +1,28 @@
 import React, { useState } from 'react';
+import { users as akunDatabase } from '../data/dummyData';
 
 export default function Login({ onLoginSuccess }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   
-  // State baru untuk mengontrol visibilitas password
   const [showPassword, setShowPassword] = useState(false);
-
-  // Simulasi Akun Database Berdasarkan Role dari Flowchart Anda
-  const akunDatabase = [
-    { user: 'pimpinan', pass: 'pimpinan123', role: 'Pimpinan', nama: 'Ustadz Aqsha' },
-    { user: 'bendahara', pass: 'bendahara123', role: 'Bendahara', nama: 'Ustazah Siti' },
-    { user: 'walikelas', pass: 'walikelas123', role: 'Wali Kelas', nama: 'Ustadz Ahmad' }
-  ];
 
   const handleLogin = (e) => {
     e.preventDefault();
     setErrorMsg('');
 
-    // 1. VALIDASI DATABASE SIMULASI
     const userValid = akunDatabase.find(
       (akun) => akun.user === username && akun.pass === password
     );
 
     if (userValid) {
-      // 2. JIKA BENAR -> OPER DATA USER & ROLE KE APP.JSX
       onLoginSuccess(userValid);
     } else {
-      // 3. JIKA SALAH -> MUNCULKAN ALERT/PESAN SALAH
-      setErrorMsg('❌ Username atau password salah! Silakan coba lagi.');
+      setErrorMsg('❌ Username atau password salah!');
     }
   };
+
 
   return (
     <div className="min-h-screen w-screen flex items-center justify-center bg-slate-100 p-4 font-sans">
@@ -98,12 +89,15 @@ export default function Login({ onLoginSuccess }) {
         </form>
 
         {/* Petunjuk Akun untuk Pengetesan */}
-        <div className="mt-8 pt-4 border-t border-slate-100 text-[11px] text-slate-400 leading-relaxed">
-          <strong className="text-slate-500 block mb-1">💡 Akun Demo Tes (User & Pass sama):</strong>
+                <div className="mt-8 pt-4 border-t border-slate-100 text-[11px] text-slate-400 leading-relaxed">
+          <strong className="text-slate-500 block mb-1">💡 Akun Demo Tes:</strong>
           • Pimpinan: <span className="font-mono text-slate-600 bg-slate-50 px-1 rounded">pimpinan</span> / <span className="font-mono text-slate-600 bg-slate-50 px-1 rounded">pimpinan123</span><br/>
           • Bendahara: <span className="font-mono text-slate-600 bg-slate-50 px-1 rounded">bendahara</span> / <span className="font-mono text-slate-600 bg-slate-50 px-1 rounded">bendahara123</span><br/>
-          • Wali Kelas: <span className="font-mono text-slate-600 bg-slate-50 px-1 rounded">walikelas</span> / <span className="font-mono text-slate-600 bg-slate-50 px-1 rounded">walikelas123</span>
+          • Guru/Wali: <span className="font-mono text-slate-600 bg-slate-50 px-1 rounded">guru1</span> / <span className="font-mono text-slate-600 bg-slate-50 px-1 rounded">guru123</span><br/>
+          • Kesehatan: <span className="font-mono text-slate-600 bg-slate-50 px-1 rounded">sehat</span> / <span className="font-mono text-slate-600 bg-slate-50 px-1 rounded">sehat123</span><br/>
+          • Keamanan: <span className="font-mono text-slate-600 bg-slate-50 px-1 rounded">keamanan</span> / <span className="font-mono text-slate-600 bg-slate-50 px-1 rounded">keamanan123</span>
         </div>
+
 
       </div>
     </div>

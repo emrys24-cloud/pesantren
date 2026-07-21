@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
 
-export default function DataSantri() {
+export default function DataSantri({ data, setData }) {
   const [isOpen, setIsOpen] = useState(false);
-  const [daftarSantri, setDaftarSantri] = useState([
-    { nis: '202501001', nama: 'Muhammad Al-Fatih', kelas: 'Kelas X - MA', status: 'Aktif' }
-  ]);
+  const [search, setSearch] = useState('');
 
   const [inputNis, setInputNis] = useState('');
   const [inputNama, setInputNama] = useState('');
-  const [inputKelas, setInputKelas] = useState('Kelas X - MA');
+  const [inputJenjang, setInputJenjang] = useState('Sanawiyah');
+  const [inputKelas, setInputKelas] = useState('1');
+  const [inputSpp, setInputSpp] = useState('Reguler');
 
   const handleSimpan = (e) => {
     e.preventDefault();
@@ -17,29 +17,46 @@ export default function DataSantri() {
       return;
     }
 
+    let sppAmount = 550000;
+    if (inputSpp === 'Gratis') sppAmount = 0;
+    else if (inputSpp === 'Potongan') sppAmount = 250000;
+
     const santriBaru = {
+      id: Date.now(),
       nis: inputNis,
       nama: inputNama,
+      jenjang: inputJenjang,
       kelas: inputKelas,
-      status: 'Aktif'
+      kelasFull: `${inputJenjang} - ${inputKelas}`,
+      sppAmount,
+      sppStatus: inputSpp,
+      statusPembayaran: 'Belum Lunas',
+      absensi: { jam1: 'Hadir', jam2: 'Hadir', jam3: 'Hadir', jam4: 'Hadir' },
+      sakit: false,
+      izin: false,
     };
 
-    setDaftarSantri([...daftarSantri, santriBaru]);
+    setData([santriBaru, ...data]);
     setInputNis('');
     setInputNama('');
-    setInputKelas('Kelas X - MA');
     setIsOpen(false);
   };
 
+  const filteredData = data.filter(s => 
+    s.nama.toLowerCase().includes(search.toLowerCase()) || 
+    s.nis.includes(search)
+  );
+
   return (
     <div className="w-full">
-      {/* FILTER & TOMBOL TAMBAH (Kembali ke Desain Awal) */}
       <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden mb-6">
         <div className="p-6 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-4 bg-slate-50/50">
           <div className="relative w-full sm:w-80">
-            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
+            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔍</span>
             <input 
               type="text" 
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari nama atau NIS santri..." 
               className="w-full pl-10 pr-4 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 shadow-sm" 
             />
@@ -52,7 +69,6 @@ export default function DataSantri() {
           </button>
         </div>
 
-        {/* TABEL DATA SANTRI (Struktur NIS, Nama, Kelas, Status, Aksi) */}
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
@@ -60,24 +76,27 @@ export default function DataSantri() {
                 <th className="py-4 px-6 w-32">NIS</th>
                 <th className="py-4 px-6">Nama Lengkap</th>
                 <th className="py-4 px-6 w-48">Kelas / Jenjang</th>
-                <th className="py-4 px-6 w-40">Status</th>
+                <th className="py-4 px-6">Skema SPP</th>
                 <th className="py-4 px-6 w-32 text-center">Aksi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-sm text-slate-600">
-              {daftarSantri.map((santri) => (
-                <tr key={santri.nis} className="hover:bg-slate-50/60 transition-all">
+              {filteredData.slice(0, 30).map((santri) => (
+                <tr key={santri.id} className="hover:bg-slate-50/60 transition-all">
                   <td className="py-4 px-6 font-semibold text-slate-900">{santri.nis}</td>
                   <td className="py-4 px-6 font-medium text-slate-900">{santri.nama}</td>
-                  <td className="py-4 px-6 text-slate-500">{santri.kelas}</td>
+                  <td className="py-4 px-6 text-slate-500">{santri.kelasFull}</td>
                   <td className="py-4 px-6">
-                    <span className="bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded-full font-bold text-xs border border-emerald-100/60 inline-flex items-center gap-1">
-                      🟢 {santri.status}
+                    <span className={`px-2.5 py-0.5 rounded-full font-bold text-xs border inline-flex items-center gap-1 ${
+                      santri.sppStatus === 'Gratis' ? 'bg-indigo-50 text-indigo-700 border-indigo-100' :
+                      santri.sppStatus === 'Potongan' ? 'bg-amber-50 text-amber-700 border-amber-100' :
+                      'bg-slate-50 text-slate-700 border-slate-150'
+                    }`}>
+                      {santri.sppStatus} (Rp {santri.sppAmount.toLocaleString('id-ID')})
                     </span>
                   </td>
                   <td className="py-4 px-6 flex justify-center gap-2">
-                    <button className="p-2 bg-slate-50 hover:bg-amber-50 text-slate-500 hover:text-amber-600 rounded-lg border border-slate-200/60 cursor-pointer transition-colors">✏️</button>
-                    <button className="p-2 bg-slate-50 hover:bg-rose-50 text-slate-500 hover:text-rose-600 rounded-lg border border-slate-200/60 cursor-pointer transition-colors">🗑️</button>
+                    <button className="p-2 bg-slate-50 hover:bg-amber-50 text-slate-500 hover:text-amber-600 rounded-lg border border-slate-200/60 transition-colors">✏️</button>
                   </td>
                 </tr>
               ))}
@@ -86,15 +105,13 @@ export default function DataSantri() {
         </div>
       </div>
 
-      {/* POP-UP MODAL FORM (Desain Hijau Emerald Modern) */}
       {isOpen && (
         <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl w-full max-w-md shadow-xl border border-slate-100 overflow-hidden transform transition-all">
-            
             <div className="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
               <div>
                 <h2 className="text-base font-bold text-slate-900">Tambah Santri Baru</h2>
-                <p className="text-xs text-slate-400 mt-0.5">Lengkapi formulir untuk menambahkan data.</p>
+                <p className="text-xs text-slate-400 mt-0.5">Tentukan nominal SPP (Gratis, Potongan, Reguler) di sini.</p>
               </div>
               <button onClick={() => setIsOpen(false)} className="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-sm">✕</button>
             </div>
@@ -107,8 +124,8 @@ export default function DataSantri() {
                   required
                   value={inputNis}
                   onChange={(e) => setInputNis(e.target.value)}
-                  placeholder="Contoh: 202501002" 
-                  className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 shadow-sm"
+                  placeholder="Contoh: 2024101" 
+                  className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 shadow-sm"
                 />
               </div>
 
@@ -120,26 +137,52 @@ export default function DataSantri() {
                   value={inputNama}
                   onChange={(e) => setInputNama(e.target.value)}
                   placeholder="Masukkan nama lengkap santri" 
-                  className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 shadow-sm"
+                  className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 shadow-sm"
                 />
               </div>
 
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-[11px] uppercase tracking-wider text-slate-400 font-bold mb-1.5">Jenjang</label>
+                  <select 
+                    value={inputJenjang}
+                    onChange={(e) => setInputJenjang(e.target.value)}
+                    className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl shadow-sm cursor-pointer"
+                  >
+                    <option value="Sanawiyah">Sanawiyah</option>
+                    <option value="Aliyah">Aliyah</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] uppercase tracking-wider text-slate-400 font-bold mb-1.5">Kelas</label>
+                  <select 
+                    value={inputKelas}
+                    onChange={(e) => setInputKelas(e.target.value)}
+                    className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl shadow-sm cursor-pointer"
+                  >
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                  </select>
+                </div>
+              </div>
+
               <div>
-                <label className="block text-[11px] uppercase tracking-wider text-slate-400 font-bold mb-1.5">Kelas / Jenjang</label>
+                <label className="block text-[11px] uppercase tracking-wider text-slate-400 font-bold mb-1.5">Skema SPP</label>
                 <select 
-                  value={inputKelas}
-                  onChange={(e) => setInputKelas(e.target.value)}
-                  className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 shadow-sm cursor-pointer"
+                  value={inputSpp}
+                  onChange={(e) => setInputSpp(e.target.value)}
+                  className="w-full px-3.5 py-2 text-sm bg-white border border-slate-200 rounded-xl shadow-sm cursor-pointer"
                 >
-                  <option value="Kelas X - MA">Kelas X - MA</option>
-                  <option value="Kelas XI - MA">Kelas XI - MA</option>
-                  <option value="Kelas XII - MA">Kelas XII - MA</option>
+                  <option value="Gratis">Gratis (Rp 0)</option>
+                  <option value="Potongan">Potongan (Rp 250.000)</option>
+                  <option value="Reguler">Reguler (Rp 550.000)</option>
                 </select>
               </div>
 
               <div className="flex justify-end gap-3 pt-4 border-t border-slate-100 mt-6">
                 <button type="button" onClick={() => setIsOpen(false)} className="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-600">Batal</button>
-                <button type="submit" className="px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">Simpan Data</button>
+                <button type="submit" className="px-5 py-2 rounded-xl text-sm font-semibold bg-emerald-600 text-white shadow-sm">Simpan Data</button>
               </div>
             </form>
           </div>
